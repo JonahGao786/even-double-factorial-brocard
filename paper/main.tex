@@ -1,0 +1,959 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{booktabs}
+\usepackage[letterpaper,hmargin=1.15in,vmargin=1.04in]{geometry}
+\usepackage{color}
+\definecolor{ink}{rgb}{0.04,0.19,0.38}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={An Unconditional Solution of the Even Double Factorial Brocard-Ramanujan Equation in Lean 4},pdfauthor={Mingze Gao}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Qb}{\overline{\Q}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{doi:\detokenize{#1}}}}
+\newcommand{\oaiurl}{https://github.com/openai/math}
+\newcommand{\oaicommit}{d8a83e95f2784780115951f4e26343f0de305676}
+\newcommand{\repo}{https://github.com/JonahGao786/even-double-factorial-brocard}
+\newcommand{\src}[2]{\href{\repo/blob/v1.0.1/#1}{\code{#2}}}
+\newcommand{\upstream}[2]{\href{\oaiurl/blob/\oaicommit/lean/OAI/NumberTheory/Beal/#1}{\code{#2}}}
+\title[The even double factorial Brocard--Ramanujan equation]{An unconditional solution of the even double factorial Brocard--Ramanujan equation in Lean 4}
+\author{Mingze Gao}
+\makeatletter
+\g@addto@macro\@setauthors{%
+  \par\nobreak\vskip 5pt
+  {\centering\normalfont\small\itshape
+   Mathematical proof and Lean formalization by GPT-6.3 Astra in Codex\par}}
+\makeatother
+\date{December 19, 2026}
+\subjclass[2020]{Primary 11D61. Secondary 11Y50, 68V15}
+\keywords{Double factorial, Brocard--Ramanujan equation, spectral height inequality, Diophantine equations, Lean 4}
+\begin{document}
+\raggedbottom
+\begin{abstract}
+The product of the first $n$ positive even integers is one less than a
+square exactly when $n=2$ or $n=3$. We prove this by applying a degree-six
+cyclic spectral height inequality twice to consecutive factors of $2^{n-2}n!$.
+Adding the two bounds eliminates the need to determine which factor
+contains each prime power. A linear combination of six logarithms of
+factorials then gives $n<18000$ without prime distribution estimates.
+Ten primes suffice to exclude every $4\le n<18000$. The classification
+of all nonnegative solutions of $(2n)!!+1=m^2$, including the spectral
+input and the finite computation, is formalized in Lean 4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+For $n\in\N=\{0,1,2,\ldots\}$ let
+\[
+ D_n=(2n)!!=\prod_{j=1}^n(2j)=2^n n!,
+ \qquad D_0=1.
+\]
+The identities $4!!+1=3^2$ and $6!!+1=7^2$ exhibit two squares
+in the sequence $D_n+1$. We prove that the list is complete.
+
+\begin{theorem}\label{thm:main}
+For all $n,m\in\N$,
+\[
+ (2n)!!+1=m^2
+ \quad\Longleftrightarrow\quad
+ (n,m)\in\{(2,3),(3,7)\}.
+\]
+\end{theorem}
+
+\subsection{Context}
+Brocard~\cite{Brocard} and, independently, Ramanujan~\cite{Ramanujan}
+asked when $n!+1$ is a square. For the double factorial,
+Ulas~\cite[Theorem~3.1 and Table~3]{Ulas}
+studied $y^2=x!!+A$. For square $A$ he proved finiteness assuming
+Hall's conjecture. His search through $x\le 50$ recorded
+$x=3,4,5,6$ for $A=1$. The even entries are precisely the two examples
+above. The identity $D_n=2^n n!$ also puts this problem in the family
+$y^2=B t^n n!+A$ of \cite[Remark~3.3]{Ulas}. See
+D\k{a}browski and Ulas~\cite{DU} for related variations.
+Novakovi\'c~\cite[Theorem~1.7]{Novakovic} obtained a finiteness result
+under the $abc$ conjecture for polynomial equations involving products
+of double factorials. Taking the polynomial $y^2-1$ and setting $r=b=A_1=1$
+in his notation gives the case relevant here. Our aim is an unconditional
+classification for even $x$. We make no assertion about odd $x$.
+
+We follow the spectral approach to ordinary factorials
+of Berish~\cite{Berish}, Hotta~\cite{Hotta} and Tariolle~\cite{Tariolle}.
+We use both orientations as in \cite[Section~4.1]{Hotta} and
+\cite[Lemmas~3 and~4]{Tariolle}, with $q=13/4$ as in \cite[Lemma~4.1]{Hotta}.
+Our four-case loss function leads to a six-term factorial bound.
+Remark~\ref{rem:hotta} gives a shorter cutoff using Hotta's estimates.
+
+\subsection{Reduction and proof strategy}
+Suppose $n\ge2$ and $D_n+1=m^2$. Then $m$ is odd and exceeds $1$.
+Putting $a=(m-1)/2$ and $b=(m+1)/2$ gives
+\begin{equation}\label{eq:product}
+  b=a+1,\qquad \gcd(a,b)=1,\qquad
+  u:=ab=\frac{m^2-1}{4}=2^{n-2}n!.
+\end{equation}
+The right side determines the multiplicity of every prime in $u$.
+Since $a$ and $b$ are coprime, each prime power in the factorization
+of $u$ belongs entirely to one of them. An estimate in terms of $u$
+alone avoids the need to decide which one.
+
+Normalize the $p$-adic valuation by $v_p(p)=1$.
+Define
+\begin{equation}\label{eq:loss}
+ \lambda(k)=
+ \begin{cases}
+  0 & k=0,\\
+  1.4713 & k=1,\\
+  0.9426 & k=2,3,\\
+  0.66 & k\ge4,
+ \end{cases}
+ \qquad
+ L(u)=\sum_p\lambda(v_p(u))\log p .
+\end{equation}
+All logarithms are natural. Finite decimals in inequalities denote exact
+rationals. The two estimates at the heart of the proof are
+\begin{align}
+ 0.1379\log u&\le L(u)+29
+ &&\text{if }u=a(a+1),\ a\ge1,
+ \label{eq:overview-neigh}\\
+ 0.1379\log u&>L(u)+29
+ &&\text{if }u=2^{n-2}n!,\ n\ge18000.
+ \label{eq:overview-growth}
+\end{align}
+We derive~\eqref{eq:overview-neigh} from a spectral height inequality of
+OpenAI~\cite{OAIHeight,OAIBeal,OAILean}. To prove~\eqref{eq:overview-growth},
+we group primes by multiplicity. Every prime in $(n/2,n]$ for $n\ge4$
+occurs just once in $u_n=2^{n-2}n!$ and incurs the largest loss.
+By contrast, primes up to $n/4$ have multiplicity at least four and
+cost only $0.66\log p$ apiece. This distinction determines the
+coefficients in the factorial estimate of Section~\ref{sec:factorial}.
+
+\section{The spectral input}\label{sec:input}
+
+We use the hexagonal case of the cyclic height inequality in
+OpenAI's Lean development~\cite{OAILean}. Its application here has
+a particularly simple form. The numerator and denominator of the
+quotient are units at every finite place, so all common-factor terms
+vanish. The two local estimates near $1$ and $-1$ have different
+weights. This asymmetry is the reason for using both orders of the
+consecutive factors.
+
+\subsection{Local conditions}
+Extend $v_p$ to $\C_p$, the completion of $\overline{\Q}_p$, and put
+$v_p(0)=+\infty$. A \emph{jet} at $p$ is a map
+$D:\overline{\Q}_p\longrightarrow\C_p$ satisfying, for all $x,y$,
+\begin{align*}
+ v_p(D(x+y)-D(x)-D(y))&\ge\min\{v_p(x),v_p(y)\},\\
+ v_p(D(xy)-xD(y)-yD(x))&\ge v_p(x)+v_p(y).
+\end{align*}
+These are the valuation forms of the two inequalities in
+\upstream{Jets.lean}{Jets.lean}. Write $J_p(w;r,t)$ if
+$v_p(w)\ge r$ and $v_p(D(w))\ge t$ for every jet at $p$.
+
+Fix $q>1$ and write $\ind_E$ for the indicator of a condition $E$.
+Use the two signs $s\in\{+,-\}$ with
+\[
+ \varepsilon_+=1,\qquad \varepsilon_-=-1,\qquad
+ \sigma_+=\tfrac14\log(4/3),\qquad \sigma_-=\tfrac14\log 12.
+\]
+For $0\le d\le c$ define the score
+\begin{equation}\label{eq:score}
+ S_s(c,d)=\frac{2}{q-1}
+       \left(e^{-\sigma_s/2}\sqrt q\,\sqrt{d(2c-d)}-c\right).
+\end{equation}
+For a fixed prime $p$, put
+\[
+ w=\ind_{\{p=3\}},\qquad f_+=w/2,\qquad f_-=0,\qquad
+ h_s(r)=r-w/2-2f_s.
+\]
+
+\begin{definition}\label{def:local}
+For $v_p(z)=0$, a real number $g$ is \emph{admissible} at $(p,z)$
+if at least one of the following conditions holds.
+\begin{enumerate}
+\item[\rm (i)] \emph{Inactive.} For some $H\ge0$,
+$J_p(z;0,-H)$ holds and $g\le -w/2-H$.
+\item[\rm (ii)] \emph{Light.} For some $s$ and $r>3w/2$,
+$J_p(z-\varepsilon_s;r,r-1)$ holds and
+\[
+ g\le 2f_s+\min\{0,h_s(r)-1\}.
+\]
+\item[\rm (iii)] \emph{Active.} For some $s$ and $r>3w/2$,
+$J_p(z-\varepsilon_s;r,r-1)$ holds and there exist $c,d$ such that
+\[
+ 0\le d\le c,\qquad c\le h_s(r),\qquad d\le h_s(r)-1,
+ \qquad g\le 2f_s+S_s(c,d).
+\]
+\end{enumerate}
+\end{definition}
+
+\subsection{A two-point form of the height inequality}
+Set
+\[
+ B(q)=2\log q+
+  2\left(\frac{q}{q-1}\log q-\log(q-1)\right)-4.83.
+\]
+
+\begin{theorem}[OpenAI, specialized cyclic height inequality]\label{thm:input}
+Let $\alpha,\beta\in\Qb^\times$ be algebraic units and put
+$z=\alpha/\beta$. Suppose $z\ne\pm1$ and every conjugate of $z$ lies
+in $\{z,z^{-1}\}$. Let $A\ge9$ and suppose that for every embedding
+$\tau:\Qb\hookrightarrow\C$,
+\[
+ \log\bigl(|\tau\alpha|^{2/3}+|\tau\beta|^{2/3}\bigr)\le A.
+\]
+Suppose $(g_p)_p$ is a finitely supported family of real numbers such
+that $g_p$ is admissible at $(p,\iota z)$ for every prime $p$ and every
+embedding $\iota:\Qb\hookrightarrow\overline{\Q}_p$. Then
+\begin{equation}\label{eq:global}
+ \sum_p g_p\log p\le
+ A+\tfrac12\log 3+\max\{0,\log 3+B(q)\}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Specialization of the cited theorem]
+We use the proved Lean statement in~\cite{OAILean}. For a description
+of its spectral origin see~\cite{OAIHeight,OAIBeal}, and compare
+\cite[Proposition~2]{Tariolle}.
+The proposition \upstream{Cyclic/Global.lean}{Global} applied to
+\upstream{Cyclic/Local.lean}{Shape.Local} follows by applying
+\upstream{Cyclic/Bridge.lean}{global_of_spectral} to
+\upstream{SpectralBound/Inequality.lean}{Spectral.inequality} and
+\upstream{Cyclic/LocalEstimate.lean}{localBridge}.
+Take the hexagonal shape, a primitive cube root of unity $\omega$, the
+set $R=\{z,z^{-1}\}$ and a singleton index set with pair
+$(\alpha,\beta)$. The set $R$ has two elements and avoids $0,1,-1$.
+Every embedding of $\Qb$ into itself preserves $R$, and inversion
+preserves it as well. This implies the required inverse stability,
+whether the embedding fixes $\omega$ or not.
+
+In \upstream{Cyclic/Cover.lean}{Cover.lean} the hexagonal shape
+has parameter $3$ and discriminant term $\log\sqrt3$.
+The degree-six description comes from taking the three cube roots of
+each member of $R$. They are the six distinct roots of
+$(T^3-z)(T^3-z^{-1})$.
+The finite-place minimum is
+$\tfrac23\min\{v_p(\iota\alpha),v_p(\iota\beta)\}=0$.
+Take the upper bound on this minimum to be identically zero and take the
+single local contribution to be $g_p$. In the three local clauses the
+determinant valuation is $w/2$ and the two row valuations are $f_s$.
+The inactive bound becomes $\min\{-w/2,-w/2-H\}=-w/2-H$,
+and the two remaining clauses are exactly (ii) and (iii) above.
+The lower bound on $A$ reduces to $9$ and the frame term is
+$\log(3|R|/2)=\log 3$. This gives~\eqref{eq:global}.
+\end{proof}
+
+\section{An inequality for consecutive factors}\label{sec:adjacent}
+
+Let $a\ge1$, $b=a+1$. We use the two pairs
+\begin{equation}\label{eq:orders}
+       (X,Y)=(a,b)\quad\text{and}\quad (X,Y)=(-b,-a).
+\end{equation}
+The signs ensure that $Y-X=1$ in both cases. Choose $x,y\in\Qb$
+with $x^2=X$, $y^2=Y$, and set
+\begin{equation}\label{eq:frame}
+ \alpha=y+x,\qquad \beta=y-x,\qquad z=\alpha/\beta.
+\end{equation}
+Since $\alpha,\beta$ are algebraic integers and $\alpha\beta=1$,
+both are units. Neither $x$ nor $y$ vanishes, so $z\ne\pm1$.
+Changing the signs of the square roots either fixes $z$ or inverts it.
+Thus the conjugacy hypothesis of Theorem~\ref{thm:input} holds.
+
+For each complex embedding, suppressing the embedding in the notation,
+\[
+ |\alpha|^2+|\beta|^2=2(a+b),\qquad
+ |\alpha|\,|\beta|=1,\qquad
+ \frac{|\alpha|+|\beta|}{2}=\sqrt b.
+\]
+The last equality uses $b=a+1$. Concavity of $t^{2/3}$ gives
+\begin{equation}\label{eq:arch}
+ \log\bigl(|\alpha|^{2/3}+|\beta|^{2/3}\bigr)
+ \le \log 2+\tfrac13\log b.
+\end{equation}
+
+\subsection{Jets of the quotient}
+Fix a prime $p$ and an embedding into $\overline{\Q}_p$. In the next
+lemma write $v=v_p$ and $e=v(2)$. The factor $2$ in each of the identities
+\begin{equation}\label{eq:translations}
+ z-1=\frac{2x}{\beta},\qquad z+1=\frac{2y}{\beta}
+\end{equation}
+will compensate for the loss $e$ from extracting a square root.
+
+\begin{lemma}\label{lem:jets}
+If $r_X=v(X)/2$ and $r_Y=v(Y)/2$, then
+\[
+ J_p(z-1;r_X,r_X-1),\qquad J_p(z+1;r_Y,r_Y-1).
+\]
+If $p\nmid XY$ then $J_p(z;0,0)$ holds. At $p=3$ one always has
+$J_p(z;0,-1)$.
+\end{lemma}
+
+\begin{proof}
+Let $D$ be any jet. The product rule at $1\cdot1$ gives $v(D(1))\ge0$.
+The sum rule at $0+0$ gives $D(0)=0$. Addition and negation now give
+$v(D(l))\ge0$ for every integer $l$. More precisely, for $l\ne0$,
+\begin{equation}\label{eq:integer-jet}
+ v(D(l))\ge\max\{0,v(l)-1\}.
+\end{equation}
+Indeed, for $k=v(l)>0$ write $l=p(l/p)$. Induction on $k$ in the
+product rule gives the bound $k-1$, since $v(D(p))\ge0$.
+
+For $x^2=X$ the jet rule gives $v(D(X)-2xD(x))\ge 2r_X$.
+Equation~\eqref{eq:integer-jet} implies
+\[
+ v(D(x))\ge r_X-1-e,
+ \qquad v(D(x))\ge-e \quad\text{if }r_X=0.
+\]
+The same bounds hold for $y$ with $r_Y$. Since $x,y$ are integral,
+$v(D(\alpha)),v(D(\beta))\ge-1-e$. To see that subtraction costs
+nothing here, apply the addition rule to $x+(-x)=0$.
+
+Let $t=2x/\beta$. We have $v(t)=e+r_X$ and
+\[
+ v(D(2x))\ge
+ \min\{e+v(D(x)),r_X+v(D(2)),e+r_X\}\ge r_X-1.
+\]
+Apply the product rule to $t\beta=2x$. Since $v(\beta)=0$,
+\[
+ v(D(t))\ge
+ \min\{v(D(2x)),v(t)+v(D(\beta)),v(t)\}\ge r_X-1.
+\]
+This proves the first assertion for $z-1$. Replacing $x$ by $y$ proves it
+for $z+1$. If $r_X=r_Y=0$, use the stronger lower bound $-e$ for
+$v(D(x)),v(D(y)),v(D(\beta))$. The last two minima then give
+$v(D(t))\ge0$. As $z=t+1$, this gives $J_p(z;0,0)$, even at $p=2$.
+Finally, at $p=3$ we have $e=0$, so the product rule for
+$z\beta=\alpha$ gives $v(D(z))\ge-1$.
+\end{proof}
+
+\subsection{A uniform choice of local contributions}
+From now on let $q=13/4$. Fix the rational parameters
+\begin{equation}\label{eq:params}
+\begin{array}{c|ccc}
+ s&\rho_s&\eta_s&c_s\\ \hline
+ +&0.6569&0.419&2\\
+ -&0.2857&0.241&11/8
+\end{array}
+\end{equation}
+and define
+\begin{equation}\label{eq:credits}
+ C_s(k)=
+ \begin{cases}
+ 0& k=0,\\
+ -1/2& k=1,\\
+ \rho_s(k/2-1)& k=2,3,\\
+ \rho_s k/2-\eta_s& k\ge4.
+ \end{cases}
+\end{equation}
+The change at $k=4$ exploits the extra freedom in the first score
+parameter $c$. This is what reduces the eventual loss from $0.9426$ to
+$0.66$.
+
+\begin{lemma}\label{lem:scores}
+For either sign and $r\ge2$,
+\[
+ S_s(1,1)\ge\rho_s,\qquad
+ S_s(c_s+r-2,r-1)\ge \rho_s r-\eta_s.
+\]
+\end{lemma}
+\begin{proof}
+First, $S_s(1,1)\ge\rho_s$ and $S_s(c_s,1)\ge2\rho_s-\eta_s$.
+Here is a rational check of all four comparisons. Write
+$T_+=4/3$, $T_-=12$. For $c\in\{1,c_s\}$ and the corresponding
+target $h=\rho_s$ or $2\rho_s-\eta_s$, both sides are positive in
+\[
+ T_s^{-1/8}\sqrt{q(2c-1)}\ge c+(q-1)h/2.
+\]
+Raising to the eighth power reduces the check to
+\[
+ [q(2c-1)]^4\ge T_s\bigl(c+9h/8\bigr)^8 .
+\]
+With the parameters in~\eqref{eq:params}, the four pairs $(c,h)$ to
+substitute in this rational inequality are
+\[
+ \begin{array}{c|cc}
+ s & c=1 & c=c_s\\ \hline
+ + & (1,0.6569) & (2,0.8948)\\
+ - & (1,0.2857) & (11/8,0.3304)
+ \end{array}
+\]
+
+For $c\ge1$ and $t\ge0$,
+\[
+ (1+t)(2c-1+t)-(\sqrt{2c-1}+t)^2
+ =2t(c-\sqrt{2c-1})\ge0.
+\]
+Substitution in~\eqref{eq:score} gives
+$S_s(c+t,1+t)\ge S_s(c,1)+tS_s(1,1)$.
+With $c=c_s$ and $t=r-2$, the right side is at least
+$(2\rho_s-\eta_s)+(r-2)\rho_s=\rho_s r-\eta_s$.
+\end{proof}
+
+\begin{lemma}\label{lem:local}
+For either pair in~\eqref{eq:orders} and every finite-place embedding,
+the following number is admissible at $(p,z)$:
+\begin{equation}\label{eq:gain}
+ g_p(X,Y)=C_+(v_p(X))+C_-(v_p(Y))-3\ind_{\{p=3\}}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $p\nmid XY$, apply Lemma~\ref{lem:jets} and condition (i) with $H=0$.
+Indeed $-3w\le-w/2$. Otherwise exactly one of $X,Y$ is divisible by $p$.
+Use $s=+$ for $X$ and $s=-$ for $Y$, and put $k=v_p(XY)$, $r=k/2$.
+Lemma~\ref{lem:jets} supplies $J_p(z-\varepsilon_s;r,r-1)$.
+
+For $p\ne3$ we have $w=f_s=0$ and $h_s(r)=r>0$.
+If $k=1$, condition (ii) allows $-1/2$.
+For $k=2,3$, take $c=d=r-1$ in (iii).
+Homogeneity in~\eqref{eq:score} gives
+$S_s(r-1,r-1)=(r-1)S_s(1,1)\ge C_s(k)$.
+For $k\ge4$ use $c=c_s+r-2$, $d=r-1$.
+Since $1\le c_s\le2$, we have $0\le d\le c\le r$ and
+$d=h_s(r)-1$. Lemma~\ref{lem:scores} gives the desired score.
+
+For $p=3$ and $1\le k\le4$, condition (i) with $H=1$ allows
+$-3/2$ by Lemma~\ref{lem:jets}. This suffices since
+$C_s(k)\le0.8948$. For $k\ge5$, we have $r\ge5/2>3/2$.
+The depths are $h_+(r)=r-3/2$ and $h_-(r)=r-1/2$.
+Thus $c=d=r-5/2$ is allowed in (iii). Its score is at least
+$\rho_s(r-5/2)$, which is at least $C_s(k)-3$ because
+$5\rho_s/2\le3+\eta_s$. This proves all cases.
+\end{proof}
+
+\begin{proposition}\label{prop:adjacent}
+For every positive integer $a$ and $u=a(a+1)$,
+\[
+                 0.1379\log u\le L(u)+29 .
+\]
+\end{proposition}
+\begin{proof}
+The contributions~\eqref{eq:gain} are supported on primes dividing
+$3u$. Use Theorem~\ref{thm:input} with
+$A=9+\log 2+\tfrac13\log b$ by~\eqref{eq:arch}. Since
+\begin{equation}\label{eq:fee}
+ \log 2+\tfrac12\log3+\max\{0,\log3+B(13/4)\}\le1.652,
+\end{equation}
+each of the two orders gives
+\[
+ \sum_p g_p(X,Y)\log p\le\tfrac13\log b+10.652 .
+\]
+Appendix~\ref{app:numerics} verifies~\eqref{eq:fee} and the logarithmic
+bounds used below.
+
+Directly from~\eqref{eq:credits} and~\eqref{eq:loss},
+\[
+ C_+(k)+C_-(k)=0.4713 k-\lambda(k)\qquad(k\ge0).
+\]
+Since $\gcd(a,b)=1$, every prime dividing $u$ occurs in just one factor.
+The second order in~\eqref{eq:orders} moves its entire multiplicity to
+the other sign. Adding the two inequalities and using
+$\sum_p v_p(u)\log p=\log u$ therefore gives
+\begin{equation}\label{eq:sum}
+ 0.4713\log u-L(u)-6\log3\le\tfrac23\log b+21.304.
+\end{equation}
+Now $b\le 2a$ gives $b^2\le 2u$. Hence
+\[
+ (0.4713-\tfrac13)\log u
+ \le L(u)+21.304+6\log3+\tfrac13\log2 .
+\]
+Use $\log u\ge0$, $0.4713-1/3>0.1379$,
+$\log3<1.1$ and $\log2<0.7$ to conclude.
+\end{proof}
+
+\section{A factorial majorant for the loss}\label{sec:factorial}
+
+For $n\ge2$ set $u_n=2^{n-2}n!$. The primes dividing $u_n$ are
+exactly the primes up to $n$. For each of them,
+\begin{equation}\label{eq:first}
+ v_p(u_n)\ge v_p(n!)\ge\fl{n/p}\ge1.
+\end{equation}
+The function $\lambda$ is nonincreasing on the positive integers.
+We may thus bound $\lambda(v_p(u_n))$ by $\lambda(\fl{n/p})$.
+To sum this bound, we construct a majorant from floor functions.
+Its nonnegativity allows us to add the higher prime powers in Legendre's
+formula, even though some of its coefficients are negative.
+
+\begin{lemma}\label{lem:floor}
+Let $\mathcal D=\{1,2,3,6,7,43\}$. In this order, take
+\[
+  (\alpha_d)_{d\in\mathcal D}
+    =(1.4713,-2,-1.2252,0.2826,-0.66,-0.66).
+\]
+For every $k\in\N$,
+\begin{equation}\label{eq:floor}
+ f(k):=\sum_{d\in\mathcal D}\alpha_d\fl{k/d}
+       \ \ge\ \lambda(k)\ \ge\ 0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $k_d=\fl{k/d}$. To cover the constant loss $0.66$ for $k\ge4$,
+consider the integer
+\[
+ R(k)=k-k_2-k_3-k_7-k_{43}.
+\]
+Since $1/2+1/3+1/7+1/43=1-1/1806$, we have $R(k)\ge k/1806$
+and hence $R(k)\ge1$ for $k>0$. The small linear term is useful later.
+To handle low multiplicities without changing this term, add two
+nonnegative periodic functions with coefficients $\lambda(2)-\lambda(4)$
+and $\lambda(1)-\lambda(2)$. This gives
+\begin{equation}\label{eq:layers}
+ \begin{split}
+ f(k)={}&0.66 R(k)+0.2826(k-k_2-2k_3+k_6)\\
+        &{}+0.5287(k-2k_2).
+ \end{split}
+\end{equation}
+Indeed, the middle parenthesis takes the values $0,1,1,0,0,1$
+on residues $0,\ldots,5$ modulo $6$. The last is the parity of $k$.
+This proves the bound for $k\ge4$. The first four values of $f$ are
+$0,1.4713,0.9426,1.1887$, which suffice for $k=0,1,2,3$.
+Expanding~\eqref{eq:layers} recovers the stated coefficients.
+\end{proof}
+
+\begin{proposition}\label{prop:major}
+For $n\ge2$ we have
+\begin{equation}\label{eq:toll}
+ L(u_n)\le T(n):=\sum_{d\in\mathcal D}\alpha_d
+                       \log\bigl(\fl{n/d}!\bigr).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Fix $p\le n$. By~\eqref{eq:first}, Lemma~\ref{lem:floor} and
+nonnegativity of every term in the sum over $i$,
+\begin{align*}
+ \lambda(v_p(u_n))
+ &\le\lambda(\fl{n/p})\le f(\fl{n/p})
+ \le\sum_{i\ge1} f(\fl{n/p^i})\\
+ &=\sum_{d\in\mathcal D}\alpha_d
+                \sum_{i\ge1}\fl{\frac{\fl{n/d}}{p^i}}
+ =\sum_{d\in\mathcal D}\alpha_d\,v_p\bigl(\fl{n/d}!\bigr).
+\end{align*}
+Here the two orders of integer division both give $\fl{n/(dp^i)}$,
+and the last equality is Legendre's formula. All sums terminate since
+$f(0)=0$. Both ends vanish for $p>n$. Multiplying by $\log p$ and
+summing over primes gives~\eqref{eq:toll}.
+\end{proof}
+
+\section{The explicit cutoff}\label{sec:growth}
+
+For $n\ge2$, the extra factor $2^{n-2}$ in $u_n$ affects only a prime
+already dividing $n!$. Thus it cannot increase the loss, while it
+increases $\log u_n$ by $(n-2)\log 2$. We retain this term when
+comparing the two sides of~\eqref{eq:overview-neigh}.
+
+Put $F(x)=x(\log x-1)$ for $x>0$.
+
+\begin{lemma}\label{lem:stirling}
+For integers $1\le d\le n$,
+\[
+ F(n/d)-\log n\ \le\ \log\bigl(\fl{n/d}!\bigr)
+       \ \le\ F(n/d)+\tfrac12\log n+1.
+\]
+\end{lemma}
+\begin{proof}
+For every integer $j\ge1$,
+\begin{equation}\label{eq:stirling}
+ F(j)\le\log(j!)\le F(j)+\tfrac12\log j+1.
+\end{equation}
+For the lower bound, sum the upper endpoint estimates for the integral
+of $\log t$ from $1$ to $j$. For the upper bound, concavity places the
+graph above each chord, so that
+$\log(j!)-\tfrac12\log j\le\int_1^j\log t\,dt=F(j)+1$.
+Now take $x=n/d$ and $j=\fl{x}$. Since $F'(t)=\log t$,
+$0\le F(x)-F(j)\le (x-j)\log x\le\log n$. Apply~\eqref{eq:stirling}.
+\end{proof}
+
+\begin{proposition}\label{prop:growth}
+If $n\ge18000$, then $L(u_n)+29<0.1379\log u_n$.
+\end{proposition}
+\begin{proof}
+Write $F(n/d)=F(n)/d-(n/d)\log d$. The cancellation built
+into~\eqref{eq:layers} gives
+\begin{equation}\label{eq:coeff}
+ \sum_{d\in\mathcal D}\frac{\alpha_d}{d}
+ =\frac{0.66}{1806}<0.00037,\qquad
+ -\sum_{d\in\mathcal D}\frac{\alpha_d\log d}{d}<1.299 .
+\end{equation}
+The positive coefficients sum to $1.7539$ and the absolute values of the
+negative coefficients sum to $4.5452$. Apply the upper bound of
+Lemma~\ref{lem:stirling} to positive coefficients and its lower bound to
+negative coefficients. The total error above the main terms is at most
+\[
+  1.7539(\tfrac12\log n+1)+4.5452\log n
+  \le 5.5\log n+2.
+\]
+Since $F(n)>0$, it follows from Proposition~\ref{prop:major} that
+\begin{equation}\label{eq:tollbound}
+ L(u_n)\le T(n)\le0.00037 F(n)+1.299n+5.5\log n+2 .
+\end{equation}
+On the other hand, $\log u_n\ge F(n)+(n-2)\log2$ by~\eqref{eq:stirling}.
+We have $\log2>0.693$ and $\log n\ge\log18000>9.798$.
+Since $0.13753n-5.5>0$, subtraction gives
+\begin{align*}
+ 0.1379\log u_n-L(u_n)-29
+ &\ge (0.13753n-5.5)\log n-(0.13753+1.299)n\\
+ &\qquad{}+0.1379\cdot0.693(n-2)-31\\
+ &\ge 0.00655364n-85.0801294\\
+ &\ge 32.8853906>0.\qedhere
+\end{align*}
+\end{proof}
+
+In view of~\eqref{eq:product}, Propositions~\ref{prop:adjacent}
+and~\ref{prop:growth} exclude all $n\ge18000$.
+
+\begin{remark}[Comparison with a sharper cutoff]\label{rem:hotta}
+One can also deduce $n<8000$ from two estimates in
+Hotta~\cite{Hotta}. To make the comparison precise, let $E_j$ be the
+first row of weights in \cite[Section~4]{Hotta}, with $E_j=E_{10}$
+for $j>10$. These weights are nonincreasing for $j\ge1$. Put
+\[
+ W_E(u)=\sum_{p\mid u}E_{v_p(u)}\log p,\qquad
+ F_E(n)=\sum_{p\le n}E_{\fl{n/p}}\log p.
+\]
+In~\eqref{eq:product}, $b\le\sqrt{2u_n}$ and the difference of the two
+factors is $1$. Thus \cite[Proposition~4.2]{Hotta} and~\eqref{eq:first}
+give $0.069\log u_n<W_E(u_n)+20\le F_E(n)+20$.
+For $n\ge8000$, \cite[Lemma~5.1]{Hotta} gives
+\[
+ 0.069(\log(n!)-\log(4n))>F_E(n)+2\log(4n)+20,
+\]
+contradicting $u_n\ge n!$. This observation is separate from the Lean
+proof, which uses~\eqref{eq:tollbound} and the cutoff $18000$ throughout.
+\end{remark}
+
+\section{The finite calculation}\label{sec:finite}
+
+\begin{lemma}\label{lem:finite}
+For every $4\le n<18000$, the integer $D_n+1$ is a nonsquare.
+\end{lemma}
+
+\begin{proof}
+For a prime $p=2AB+1$ with positive integers $A,B$, define
+\[
+ E_p(t)=\bigl((t\bmod p)^A\bmod p\bigr)^B\bmod p,
+\]
+where the remainder is always the least nonnegative one.
+If $t\equiv m^2\pmod p$, then $E_p(t)\equiv m^{p-1}\pmod p$.
+This is $0$ if $p\mid m$ and $1$ otherwise by Fermat's little theorem.
+Thus $E_p(t)\ge2$ certifies that $t$ is a nonsquare modulo $p$.
+
+\begin{table}[htbp]
+\centering
+\caption{Successive tests on $D_n+1$ for $4\le n<18000$.
+The last row counts the indices left after testing through each column.}
+\label{tab:primes}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l*{10}{r}@{}}
+\toprule
+$p$ &18803&21701&20149&23041&21019&18427&23909&19699&20353&18097\\
+\midrule
+$A$ &79&70&73&96&93&83&86&67&96&87\\
+$B$ &119&155&138&120&113&111&139&147&106&104\\
+Remaining &8809&4275&2068&978&452&199&79&28&5&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:primes} gives the complete computation. For example, after
+the ninth prime the surviving indices are $447,879,3050,7727,15329$.
+Here is a standalone verification in Python using direct enumeration
+of squares. This also checks the primality of the ten moduli by trial
+division.
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+from math import isqrt
+primes = [18803, 21701, 20149, 23041, 21019,
+          18427, 23909, 19699, 20353, 18097]
+left = set(range(4, 18000))
+for p in primes:
+    assert all(p % j for j in range(2, isqrt(p) + 1))
+    squares = {i*i % p for i in range(p)}
+    z = 384
+    for n in range(4, 18000):
+        if (z + 1) % p not in squares:
+            left.discard(n)
+        z = 2*(n + 1)*z % p
+    print(len(left))
+assert not left
+\end{verbatim}
+\end{minipage}
+\par\smallskip\noindent
+At the start of each inner iteration, $z\equiv D_n\pmod p$.
+This follows by induction from $D_4=384$ and
+$D_{n+1}=2(n+1)D_n$. Each removed index therefore has a witness
+prime, and the last count is zero.
+
+The formal certificate~\cite{GaoArchive} uses the same recurrence with
+$M$ equal to the product of the ten primes. It maintains one residue
+$z$ modulo $M$ and tests whether $E_p(z+1)\ge2$ for at least one prime.
+Since $p\mid M$, this test is sound. At the start of step $n$ the invariant is
+\begin{equation}\label{eq:state}
+ z\equiv D_n\pmod M
+ \quad\text{and}\quad
+ D_i+1\ne m^2\ \text{for every }4\le i<n\text{ and }m\in\N.
+\end{equation}
+It holds at $(n,z)=(4,384)$. A successful test excludes $i=n$, and
+replacing $z$ by $2(n+1)z\bmod M$ proves the invariant at $n+1$.
+The first block has 496 steps and ends at $n=500$. The next 35 blocks
+have 500 steps each. The check at each boundary identifies the final
+residue of one block with the input to the next. The last block ends at
+\[
+ z_{18000}=9278695126385537986090641025808440091366473.
+\]
+The second part of~\eqref{eq:state} proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $n=0,1,2,3$, respectively, the values of $D_n+1$ are $2,3,9,49$.
+Only the last two are squares, with nonnegative square roots $3,7$.
+Lemma~\ref{lem:finite} excludes $4\le n<18000$. For $n\ge18000$,
+a solution would give~\eqref{eq:product}, in contradiction to
+Propositions~\ref{prop:adjacent} and~\ref{prop:growth}.
+\end{proof}
+
+\section{Lean formalization and reproducibility}\label{sec:lean}
+
+The sources are available on GitHub~\cite{GaoGit} and archived on
+Zenodo~\cite{GaoArchive}. We use Lean~4.34.1~\cite{Lean} and
+Mathlib~\cite{Mathlib}. The root theorem
+\src{Brocard.lean}{double_factorial_brocard} has two arguments
+$n,m:\N$ and no other hypotheses. Here is its statement with the
+notation for the double factorial expanded and Lean's ASCII notation
+for the logical connectives.
+\begin{verbatim}
+theorem double_factorial_brocard (n m : Nat) :
+    Nat.doubleFactorial (2 * n) + 1 = m ^ 2 <->
+      (n = 2 /\ m = 3) \/ (n = 3 /\ m = 7)
+\end{verbatim}
+The audit file checks both the notation used in the source and the
+expanded type. Table~\ref{tab:lean} identifies the main steps.
+The files in the right column are relative to the \code{Brocard}
+directory.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between the mathematical argument and the formal proof.}
+\label{tab:lean}
+\small
+\begin{tabular}{lll}
+\toprule
+Step & Declaration & Source\\
+\midrule
+Reduction~\eqref{eq:product} & \code{to_neighbors} & \src{Brocard/Reduction.lean}{Reduction.lean}\\
+Theorem~\ref{thm:input}, general input & \code{spectral_input} & \src{Brocard/Large.lean}{Large.lean}\\
+Local contributions & \code{marked} & \src{Brocard/Local.lean}{Local.lean}\\
+One orientation & \code{oriented} & \src{Brocard/Geometry.lean}{Geometry.lean}\\
+Pairing the two signs & \code{credit_pair} & \src{Brocard/Charges.lean}{Charges.lean}\\
+Sum of orientations & \code{orientations} & \src{Brocard/Mass.lean}{Mass.lean}\\
+Proposition~\ref{prop:adjacent} & \code{neighbor_bound} & \src{Brocard/Height.lean}{Height.lean}\\
+Proposition~\ref{prop:major} & \code{factorial_loss} & \src{Brocard/Factorial.lean}{Factorial.lean}\\
+Proposition~\ref{prop:growth} & \code{growth} & \src{Brocard/Growth.lean}{Growth.lean}\\
+Invariant~\eqref{eq:state} & \code{Sieve.advance} & \src{Brocard/Sieve.lean}{Sieve.lean}\\
+Lemma~\ref{lem:finite} & \code{Sieve.finite} & \src{Brocard/Finite.lean}{Finite.lean}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The lemma \code{neighbor_bound} takes the cyclic height inequality
+as an argument. The proof term \code{Brocard.spectral_input} supplies
+this argument as in Theorem~\ref{thm:input}. The tactic \code{beal_num} constructs proof terms
+for numerical inequalities. Lean proves~\eqref{eq:stirling} using Mathlib's
+Stirling sequence. The sieve uses \code{norm_num} for primality and
+\code{decide +kernel} for divisibility and the block computations.
+No assumption about the external certificate generator is needed.
+
+The archive contains 806 modules from OpenAI's Family~385 and 12
+project modules. The precise revisions appear in
+\src{logs/sources.log}{logs/sources.log} and
+\src{lake-manifest.json}{lake-manifest.json}. With Git, Python~3.10
+or later and the pinned Lean toolchain available, one can run the following commands
+from the extracted project root.
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+python check_sources.py --manifest
+lake exe cache get
+python check_sources.py --packages
+python build.py --clean-build -j 2
+python verify.py audit
+python verify.py export check
+python verify.py fresh
+\end{verbatim}
+\end{minipage}
+\par\smallskip\noindent
+In the archived run, \src{logs/audit.log}{the axiom audit} reported
+exactly \code{propext}, \code{Classical.choice} and \code{Quot.sound}
+for the main theorem. The proof uses no admitted lemmas, additional
+axioms or \code{native_decide}. The command
+\code{leanchecker --fresh -v Brocard} checked the full import
+environment~\cite{GaoArchive}. A separate replay exported the transitive
+dependencies of the theorem and replayed 118,976 declarations in an
+empty Lean environment. All declaration types and the final proof term
+matched. Both procedures use the Lean kernel. The corresponding
+records are \src{logs/fresh.log}{logs/fresh.log} and
+\src{logs/replay.log}{logs/replay.log}.
+
+For a smaller check, \code{python tools/certificate.py} regenerates the
+finite certificate in memory and compares it with the distributed Lean
+source. The file \code{SHA256SUMS} covers the source files, build scripts
+and verification logs. The GitHub release and the Zenodo archive both
+provide the same \code{Brocard-lean4-v1.0.1.zip} and its SHA-256 checksum.
+
+\section*{Contributions and use of AI}
+Mingze Gao selected the problem, proposed an approach and specified
+the verification requirements. GPT-6.3 Astra, running in Codex, developed
+the mathematical proof of the classification, wrote the Lean formalization
+and generated the finite certificate. Codex was also used for literature
+searches and drafting this manuscript. The spectral height theorem and its
+formalization are due to OpenAI~\cite{OAIHeight,OAIBeal,OAILean}.
+The kernel checks described above apply to the formal theorem and its
+dependencies. They do not cover the exposition or the literature comparison.
+
+\appendix
+\section{Rational bounds for the logarithms}\label{app:numerics}
+
+We include a way of checking the numerical estimates without a table
+of logarithms. For $1\le y\le2$ set $t=(y-1)/(y+1)$ and define
+\[
+ P(t)=2\sum_{i=0}^{11}\frac{t^{2i+1}}{2i+1}.
+\]
+Integrating the geometric series for $2/(1-t^2)$ gives
+\begin{equation}\label{eq:series}
+ P(t)\le \log y\le P(t)+\frac{2t^{25}}{25(1-t^2)} .
+\end{equation}
+Indeed the denominators in the omitted terms are at least $25$.
+For rational $x\ge1$, write $x=2^j y$ with $j\ge0$ and $1\le y<2$.
+Apply~\eqref{eq:series} to $y$ and to $2$ and add the resulting intervals
+for $\log y$ and $j\log 2$.
+
+For clarity, the two linear combinations needed in~\eqref{eq:fee}
+and~\eqref{eq:coeff} are
+\begin{align*}
+ U&=\log3+B(13/4)
+   =\log3+\tfrac{44}{9}\log(13/4)-2\log(9/4)-4.83,\\
+ V&=-\sum_{d\in\mathcal D}\frac{\alpha_d\log d}{d}
+   =\log 2+\tfrac{1.2252}{3}\log3-\tfrac{0.2826}{6}\log6
+       +\tfrac{0.66}{7}\log7+\tfrac{0.66}{43}\log43.
+\end{align*}
+Substituting the rational endpoints from~\eqref{eq:series}, reversing
+their order for negative coefficients, gives the following strict bounds.
+\[
+\begin{array}{rcccl}
+ 0.693147&<&\log 2&<&0.693148\\
+ 1.098612&<&\log 3&<&1.098613\\
+ 9.798127&<&\log18000&<&9.798128\\
+ 0.409065&<&U&<&0.409066\\
+ 1.651518&<&\log2+\tfrac12\log3+U&<&1.651519\\
+ 1.298630&<&V&<&1.298631
+\end{array}
+\]
+In particular, $U>0$, which determines the branch of the maximum
+in~\eqref{eq:fee}.
+
+\begin{thebibliography}{99}
+
+\bibitem{Berish}
+A.~Berish,
+\emph{A proof of the Brocard--Ramanujan conjecture},
+Azerite Labs, report AZL-2026-002, version 2, December 15, 2026.
+\doi{10.5281/zenodo.25237706}.
+
+\bibitem{Brocard}
+H.~Brocard, \emph{Question 166}, Nouvelle Correspondance
+Math\'ematique \textbf{2} (1876), 287.
+
+\bibitem{DU}
+A.~D\k{a}browski and M.~Ulas,
+\emph{Variations on the Brocard--Ramanujan equation},
+J. Number Theory \textbf{133} (2013), no.~4, 1168--1185.
+\doi{10.1016/j.jnt.2012.09.005}.
+
+\bibitem{Lean}
+L.~de Moura and S.~Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+Automated Deduction---CADE 28, Lecture Notes in Computer Science,
+vol.~12699, Springer, 2021, 625--635.
+\doi{10.1007/978-3-030-79876-5_37}.
+
+\bibitem{GaoGit}
+M.~Gao, \emph{The even double factorial Brocard equation in Lean 4},
+source repository, release v1.0.1, 2026.
+\href{\repo/releases/tag/v1.0.1}{\nolinkurl{github.com/JonahGao786/even-double-factorial-brocard}},
+commit \href{\repo/commit/877e4775e1c310c9557a1fb43d356b08a23fbf0f}{\code{877e477}}.
+
+\bibitem{GaoArchive}
+M.~Gao, \emph{An Unconditional Solution of the Even Double Factorial
+Brocard--Ramanujan Equation in Lean 4}, software and verification logs,
+version 1.0.1, Zenodo, December 19, 2026.
+\doi{10.5281/zenodo.25406526}.
+
+\bibitem{Hotta}
+Kika Zen-U Hotta,
+\emph{The Brocard--Ramanujan equation and the separation of factorials
+from perfect powers}, preprint, December 15, 2026.
+\href{https://hexagonmath.org/pdf/2612.02559v1}{Hexagon 2612.02559v1}.
+\doi{10.13140/RG.2.2.16280.02566}.
+
+\bibitem{Mathlib}
+The mathlib Community, \emph{The Lean mathematical library},
+Proceedings of the 9th ACM SIGPLAN International Conference on Certified
+Programs and Proofs, ACM, 2020, 367--381.
+\doi{10.1145/3372885.3373824}.
+
+\bibitem{Novakovic}
+S.~Novakovi\'c,
+\emph{Diophantine equations involving double factorials},
+preprint, 2025.
+\href{https://arxiv.org/abs/2510.24312}{arXiv:2510.24312}.
+
+\bibitem{OAIHeight}
+OpenAI, \emph{Absolute spectral height inequalities on the projective line},
+preprint, December 14, 2026.
+\href{\oaiurl/blob/\oaicommit/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/paper.pdf}{OpenAI math, Family 385}.
+
+\bibitem{OAIBeal}
+OpenAI, \emph{Beal's conjecture and primes of order three},
+preprint, December 14, 2026.
+\href{\oaiurl/blob/\oaicommit/preprints/Beals-conjecture-and-primes-of-order-three-December-14-2026/paper.pdf}{OpenAI math, Family 385}.
+
+\bibitem{OAILean}
+OpenAI, \emph{Beal's conjecture and powerful progressions},
+Family 385, Lean formalization, December 2026.
+\href{\oaiurl/blob/\oaicommit/lean/docs/385.md}{\nolinkurl{github.com/openai/math}},
+revision \href{\oaiurl/tree/\oaicommit/lean/OAI/NumberTheory/Beal}{\texttt{\oaicommit}}.
+
+\bibitem{Ramanujan}
+S.~Ramanujan, \emph{Question 469}, J. Indian Math. Soc.
+\textbf{5} (1913), 59.
+
+\bibitem{Tariolle}
+F.~Tariolle, \emph{A Lean proof of the Brocard--Ramanujan conjecture},
+preprint, 2026.
+\href{https://arxiv.org/abs/2612.26449}{arXiv:2612.26449}.
+
+\bibitem{Ulas}
+M.~Ulas, \emph{Some observations on the Diophantine equation
+$y^2=x!+A$ and related results},
+Bull. Aust. Math. Soc. \textbf{86} (2012), no.~3, 377--388.
+\doi{10.1017/S0004972712000512}.
+
+\end{thebibliography}
+\end{document}
