@@ -1,0 +1,7 @@
+Start UTC 2026-12-19T05:11:24+00:00
+Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Root D:\Maths\Brocard\.lake\build\lib\lean\Brocard.olean. SHA256 e186f0d1f8fe412790dba96f66091c497ffb62b10d1c5e1356b7f5ceb56eed29
+2026-12-19T05:11:24+00:00 $ leanchecker --fresh -v Brocard
+replaying Brocard with --fresh
+Exit code 0, 631.10s
+Success. 2026-12-19T05:21:55+00:00 UTC. Total wall time 631.16s

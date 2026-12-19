@@ -1,0 +1,12 @@
+p=18803 = 2*79*119+1, uncovered 8809
+p=21701 = 2*70*155+1, uncovered 4275
+p=20149 = 2*73*138+1, uncovered 2068
+p=23041 = 2*96*120+1, uncovered 978
+p=21019 = 2*93*113+1, uncovered 452
+p=18427 = 2*83*111+1, uncovered 199
+p=23909 = 2*86*139+1, uncovered 79
+p=19699 = 2*67*147+1, uncovered 28
+p=20353 = 2*96*106+1, uncovered 5
+p=18097 = 2*87*104+1, uncovered 0
+Product 12728259208115654512325053136120021496701981. 36 consecutive blocks on [4,18000).
+Certificate reproduced exactly (ignoring line endings).

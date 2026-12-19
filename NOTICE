@@ -1,0 +1,18 @@
+Even double factorial Brocard equation in Lean 4
+
+The OAI directory contains 806 unmodified Lean source files from the
+lean/OAI directory of OpenAI's math repository, revision
+d8a83e95f2784780115951f4e26343f0de305676.
+https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean
+
+LICENSE is the upstream lean/LICENSE (Apache License, Version 2.0).
+Existing source notices are retained. The Brocard proof and verification
+files are separate from the upstream OAI modules.
+
+The verification and build utilities adapt patterns in the local
+ErdosWoods and Sol850 Lean projects. Neither project is a Lean import
+of this proof. The optional fast build can read matching precompiled OAI
+modules from another folder.
+
+Lean, Mathlib and its Lake dependencies are external. Their exact revisions
+are recorded in lean-toolchain, lake-manifest.json and logs/sources.log.

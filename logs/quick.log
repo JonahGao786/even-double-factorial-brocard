@@ -1,0 +1,49 @@
+Start UTC 2026-12-19T04:05:15+00:00
+Matched 806 OAI sources and located compiled files at D:\Maths\ErdosWoods\.lake\build\lib\lean
+Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+2026-12-19T04:05:24+00:00 $ lean -j2 -s65536 -DautoImplicit=false -o D:\Maths\Brocard\work\dev\Brocard\Reduction.olean Brocard\Reduction.lean
+Exit code 0, 16.34s
+2026-12-19T04:05:59+00:00 $ lean -j2 -s65536 -DautoImplicit=false -o D:\Maths\Brocard\work\dev\Brocard\Charges.olean Brocard\Charges.lean
+Exit code 0, 17.78s
+2026-12-19T04:06:24+00:00 $ lean -j2 -s65536 -DautoImplicit=false -o D:\Maths\Brocard\work\dev\Brocard\Mass.olean Brocard\Mass.lean
+Exit code 0, 13.96s
+2026-12-19T04:06:44+00:00 $ lean -j2 -s65536 -DautoImplicit=false -o D:\Maths\Brocard\work\dev\Brocard\Local.olean Brocard\Local.lean
+Exit code 0, 14.36s
+2026-12-19T04:07:07+00:00 $ lean -j2 -s65536 -DautoImplicit=false -o D:\Maths\Brocard\work\dev\Brocard\Geometry.olean Brocard\Geometry.lean
+Exit code 0, 12.23s
+2026-12-19T04:08:07+00:00 $ lean -j2 -s65536 -DautoImplicit=false -o D:\Maths\Brocard\work\dev\Brocard\Height.olean Brocard\Height.lean
+Exit code 0, 11.71s
+2026-12-19T04:08:19+00:00 $ lean -j2 -s65536 -DautoImplicit=false -o D:\Maths\Brocard\work\dev\Brocard\Factorial.olean Brocard\Factorial.lean
+Exit code 0, 10.49s
+2026-12-19T04:08:33+00:00 $ lean -j2 -s65536 -DautoImplicit=false -o D:\Maths\Brocard\work\dev\Brocard\Growth.olean Brocard\Growth.lean
+Exit code 0, 13.14s
+2026-12-19T04:08:46+00:00 $ lean -j2 -s65536 -DautoImplicit=false -o D:\Maths\Brocard\work\dev\Brocard\Large.olean Brocard\Large.lean
+Exit code 0, 12.74s
+2026-12-19T04:09:03+00:00 $ lean -j2 -s65536 -DautoImplicit=false -o D:\Maths\Brocard\work\dev\Brocard\Sieve.olean Brocard\Sieve.lean
+Exit code 0, 9.61s
+2026-12-19T04:09:19+00:00 $ lean -j2 -s65536 -DautoImplicit=false -o D:\Maths\Brocard\work\dev\Brocard\Finite.olean Brocard\Finite.lean
+Exit code 0, 9.66s
+2026-12-19T04:09:32+00:00 $ lean -j2 -s65536 -DautoImplicit=false -o D:\Maths\Brocard\work\dev\Brocard.olean Brocard.lean
+Exit code 0, 11.11s
+Root D:\Maths\Brocard\work\dev\Brocard.olean. SHA256 e186f0d1f8fe412790dba96f66091c497ffb62b10d1c5e1356b7f5ceb56eed29
+2026-12-19T04:12:03+00:00 $ lean -j1 -s65536 -DautoImplicit=false Audit.lean
+double_factorial_brocard : ∀ (n m : ℕ), (2 * n)‼ + 1 = m ^ 2 ↔ n = 2 ∧ m = 3 ∨ n = 3 ∧ m = 7
+double_factorial_brocard : ∀ (n m : Nat),
+  Iff (Eq (HAdd.hAdd (HMul.hMul 2 n).doubleFactorial 1) (HPow.hPow m 2))
+    (Or (And (Eq n 2) (Eq m 3)) (And (Eq n 3) (Eq m 7)))
+'Brocard.spectral_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.oriented' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.neighbor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.factorial_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.to_neighbors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.Sieve.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.Sieve.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'double_factorial_brocard' depends on axioms: [propext, Classical.choice, Quot.sound]
+Exit code 0, 16.26s
+Success. 2026-12-19T04:12:20+00:00 UTC. Total wall time 424.51s
+Precompiled OAI with local Brocard modules: 3272 files, aggregate SHA256 ba627af58a2fd71cfa37cde94f1f91b2b74082b705d7642461f5ffe83a386586
+Brocard.olean e186f0d1f8fe412790dba96f66091c497ffb62b10d1c5e1356b7f5ceb56eed29
+Brocard.olean.private c4fa5e5e6a135ae1d6e4f95432d7236822f41987c7fedbfc26c697374d4130b3

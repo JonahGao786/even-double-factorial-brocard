@@ -1,0 +1,17 @@
+Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+818 modules. Up to 2 concurrent jobs. Force source compilation: False.
+lean -j2 -s65536 -DautoImplicit=false -o <output.olean> <input.lean>
+19/818 6.89s OK Brocard.Reduction
+808/818 11.14s OK Brocard.Charges
+809/818 14.43s OK Brocard.Sieve
+810/818 20.98s OK Brocard.Mass
+811/818 26.61s OK Brocard.Local
+812/818 30.89s OK Brocard.Factorial
+813/818 37.86s OK Brocard.Geometry
+814/818 42.34s OK Brocard.Growth
+815/818 48.49s OK Brocard.Height
+816/818 50.37s OK Brocard.Finite
+817/818 59.45s OK Brocard.Large
+818/818 68.26s OK Brocard
+Success. Compiled 12, reused 806.
+Exit code 0

@@ -1,0 +1,24 @@
+Timestamp 2026-12-19T05:11:09.0160593Z
+Command paths and SHA256 for this Windows installation
+D:\Maths\tools\lean-4.34.1-windows\bin\lean.exe  fcc4a10077d5fdd575592cea5f2981c91cbd77c490c80bc74407908e57e8b87b
+D:\Maths\tools\lean-4.34.1-windows\bin\leanchecker.exe  1f18d5f13e24519bc7e21217500b45be36bc6bfde70229556c857e6ad066811f
+D:\Maths\tools\lean-4.34.1-windows\bin\lake.exe  9780a6abfb6d751c7958f2fd7f696154bdda8b46c0de9755c4080ffb8a8788e6
+Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake env lean -j1 -s65536 -DautoImplicit=false Audit.lean
+double_factorial_brocard : ∀ (n m : ℕ), (2 * n)‼ + 1 = m ^ 2 ↔ n = 2 ∧ m = 3 ∨ n = 3 ∧ m = 7
+double_factorial_brocard : ∀ (n m : Nat),
+  Iff (Eq (HAdd.hAdd (HMul.hMul 2 n).doubleFactorial 1) (HPow.hPow m 2))
+    (Or (And (Eq n 2) (Eq m 3)) (And (Eq n 3) (Eq m 7)))
+'Brocard.spectral_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.oriented' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.neighbor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.factorial_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.to_neighbors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.Sieve.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.Sieve.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brocard.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'double_factorial_brocard' depends on axioms: [propext, Classical.choice, Quot.sound]
+Exit code 0

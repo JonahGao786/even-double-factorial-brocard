@@ -1,0 +1,34 @@
+Saved the initial proof export for a byte-by-byte comparison.
+Start UTC 2026-12-19T05:31:24+00:00
+Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Root D:\Maths\Brocard\.lake\build\lib\lean\Brocard.olean. SHA256 e186f0d1f8fe412790dba96f66091c497ffb62b10d1c5e1356b7f5ceb56eed29
+2026-12-19T05:31:24+00:00 $ lean -j1 -s65536 --run tools/Replay.lean export
+Reading types and proof bodies from Brocard, target double_factorial_brocard.
+Proof closure: 118976 declarations, 92728 theorems.
+Reachable axioms: [propext, Quot.sound, Classical.choice]
+All declarations in the closure passed the axiom, safety and totality checks.
+Export complete, with no imports.
+Exit code 0, 57.19s
+Export bytes 760139480. SHA256 c0c3eb90318c5ff9136e314ad3828433c64cad82719f65d2deafee87118f2cb1
+Root D:\Maths\Brocard\.lake\build\lib\lean\Brocard.olean. SHA256 e186f0d1f8fe412790dba96f66091c497ffb62b10d1c5e1356b7f5ceb56eed29
+Input bytes 760139480. SHA256 c0c3eb90318c5ff9136e314ad3828433c64cad82719f65d2deafee87118f2cb1
+2026-12-19T05:32:22+00:00 $ lean -j1 -s65536 --run tools/Replay.lean check
+Proof closure: 118976 declarations, 92728 theorems.
+Reachable axioms: [propext, Quot.sound, Classical.choice]
+All declarations in the closure passed the axiom, safety and totality checks.
+Starting Lean.Kernel.Environment.replay in a fresh, empty kernel environment.
+Replayed Nat.doubleFactorial
+Replayed Brocard.small
+Replayed Brocard.Sieve.finite
+Replayed Brocard.Sieve.advance
+Replayed Brocard.large
+Replayed Brocard.factorial_loss
+Replayed Brocard.growth
+Replayed Brocard.oriented
+Replayed OAI.NumberTheory.Beal.Cyclic.global_of_spectral
+Replayed OAI.NumberTheory.Beal.Spectral.inequality
+Replayed double_factorial_brocard
+Kernel replay succeeded. All 118976 types and the final proof matched.
+Exit code 0, 154.83s
+Success. 2026-12-19T05:34:57+00:00 UTC. Total wall time 212.90s
+Compared the two proof exports byte by byte. Matched all 760139480 bytes.
